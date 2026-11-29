@@ -64,10 +64,26 @@ type VehicleLot = {
   mileage: string
   make: string
   model: string
+  fuelType?: string
+  transmission?: string
+  keys?: string
+  starter?: string
+  plateStatus?: string
+  cpo?: string
+  reserve?: string
+  contactPerson?: string
+  visitingHours?: string
   summary: string
   instructions: string
   inspection: string
   sourceUrl: string
+  inspectionReport?: {
+    engine?: string
+    gearbox?: string
+    bodyFrame?: string
+    interior?: string
+    tyres?: string
+  } | null
   noticeRef: string
   lot: string
   mainImage: string
@@ -1731,6 +1747,12 @@ export default function FanosPortal() {
                     {selectedVehicle.make ? <div><dt className="text-[#6E695F]">Make</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.make}</dd></div> : null}
                     {selectedVehicle.model ? <div><dt className="text-[#6E695F]">Model</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.model}</dd></div> : null}
                     {selectedVehicle.year ? <div><dt className="text-[#6E695F]">Year</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.year}</dd></div> : null}
+                    {selectedVehicle.mileage ? <div><dt className="text-[#6E695F]">Mileage</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.mileage}</dd></div> : null}
+                    {selectedVehicle.fuelType ? <div><dt className="text-[#6E695F]">Fuel</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.fuelType}</dd></div> : null}
+                    {selectedVehicle.transmission ? <div><dt className="text-[#6E695F]">Transmission</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.transmission}</dd></div> : null}
+                    {selectedVehicle.keys ? <div><dt className="text-[#6E695F]">Keys</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.keys}</dd></div> : null}
+                    {selectedVehicle.starter ? <div><dt className="text-[#6E695F]">Starter</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.starter}</dd></div> : null}
+                    {selectedVehicle.plateStatus ? <div><dt className="text-[#6E695F]">Documents</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.plateStatus}</dd></div> : null}
                     <div>
                       <dt className="text-[#6E695F]">Yard location</dt>
                       <dd className="mt-0.5">{selectedVehicle.locked ? <MembershipRequired /> : <span className="font-semibold text-[#16201B]">{selectedVehicle.yardLocation || '—'}</span>}</dd>
@@ -1740,8 +1762,24 @@ export default function FanosPortal() {
                       <dd className="mt-0.5"><ClosingField locked={selectedVehicle.locked} closeLabel={selectedVehicle.closeLabel} /></dd>
                     </div>
                     <div><dt className="text-[#6E695F]">Issuer</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.issuer}</dd></div>
+                    {selectedVehicle.contactPerson ? <div><dt className="text-[#6E695F]">Contact</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.contactPerson}</dd></div> : null}
+                    {selectedVehicle.visitingHours ? <div><dt className="text-[#6E695F]">Visiting hours</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.visitingHours}</dd></div> : null}
+                    {selectedVehicle.cpo ? <div><dt className="text-[#6E695F]">CPO</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.cpo}</dd></div> : null}
+                    {selectedVehicle.reserve ? <div><dt className="text-[#6E695F]">Reserve</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.reserve}</dd></div> : null}
                   </dl>
                 </div>
+                {!selectedVehicle.locked && selectedVehicle.inspectionReport && Object.values(selectedVehicle.inspectionReport).some(Boolean) ? (
+                  <div className="bg-white border border-[#E5DFD5] rounded-xl p-5 shadow-xs space-y-3">
+                    <h2 className="text-sm font-bold text-[#16201B] border-b border-[#F0ECE1] pb-2.5">Inspection report</h2>
+                    <dl className="grid grid-cols-2 gap-3 text-xs">
+                      {selectedVehicle.inspectionReport.engine ? <div><dt className="text-[#6E695F]">Engine</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.inspectionReport.engine}</dd></div> : null}
+                      {selectedVehicle.inspectionReport.gearbox ? <div><dt className="text-[#6E695F]">Gearbox</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.inspectionReport.gearbox}</dd></div> : null}
+                      {selectedVehicle.inspectionReport.bodyFrame ? <div><dt className="text-[#6E695F]">Body / frame</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.inspectionReport.bodyFrame}</dd></div> : null}
+                      {selectedVehicle.inspectionReport.interior ? <div><dt className="text-[#6E695F]">Interior</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.inspectionReport.interior}</dd></div> : null}
+                      {selectedVehicle.inspectionReport.tyres ? <div><dt className="text-[#6E695F]">Tyres</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.inspectionReport.tyres}</dd></div> : null}
+                    </dl>
+                  </div>
+                ) : null}
               </div>
 
               <div className="lg:col-span-5 space-y-5">
