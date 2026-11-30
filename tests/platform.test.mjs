@@ -64,7 +64,7 @@ test('four sections, vehicle validation, separate lots, subscription privacy and
   const {db,api} = await setup(t);
   const create = (body,status=201,user=staff) => api('admin/listings',{method:'POST',body,user,status});
   const base = {vehicle:'true',title:'Used fleet car',sector:'private',access:'paid',location:'Depot A',condition:'used',make:'Toyota',
-    model:'Corolla',issuer:'Example Fleet Ltd',instructions:'Submit through the company office',inspection:'Visit Depot A',lot:'1'};
+    model:'Corolla',mileage:'48,000 km',issuer:'Example Fleet Ltd',instructions:'Submit through the company office',inspection:'Visit Depot A',lot:'1'};
   await create(form(base),400);
   await create(form(base,1,false),400);
   await create(form(base,1),403,supplier);
@@ -81,12 +81,17 @@ test('four sections, vehicle validation, separate lots, subscription privacy and
   const locked = await api('listings/' + id);
   assert.equal(locked.issuer,'Example Fleet Ltd');
   assert.equal(locked.details.lot,'1');
+  assert.equal(locked.details.make,'Toyota');
+  assert.equal(locked.details.model,'Corolla');
+  assert.equal(locked.details.mileage,'48,000 km');
   assert.equal(locked.details.instructions,undefined);
   assert.equal(locked.details.location,undefined);
   assert.equal(locked.details.sourceUrl,undefined);
+  assert.equal(locked.details.inspection,undefined);
   assert.equal(locked.deadline,undefined);
   assert.equal(locked.photos,undefined);
   assert.equal(locked.condition,'used');
+  assert.ok(locked.cover);
   assert.equal(locked.locked,true);
   assert.equal((await catalog('section=vehicle&condition=damaged'))[0].id,second);
   assert.equal((await catalog('q=Fleet+Ltd')).length,2);

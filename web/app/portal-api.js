@@ -96,7 +96,7 @@ export function mapVehicle(item) {
     closeIso: locked ? '' : (item.deadline || ''),
     closeLabel: locked ? '' : formatClose(item.deadline),
     year: Number(d.year) || 0,
-    mileage: locked ? '' : text(d.mileage),
+    mileage: text(d.mileage),
     make: text(d.make),
     model: text(d.model),
     fuelType: locked ? '' : text(d.fuel || d.fuelType),

@@ -379,10 +379,14 @@ export default function Admin({api, onBack}) {
           <label>
             Access
             <select name="access" defaultValue={values.access ?? (vehicle ? 'paid' : 'free')}>
-              <option value="free">Free</option>
-              <option value="paid">Paid (subscriber unlock)</option>
+              <option value="free">Free — full public details</option>
+              <option value="paid">Paid — subscriber unlock</option>
             </select>
           </label>
+          <p className="staff-note" style={{gridColumn: '1 / -1'}}>
+            Use <strong>Paid</strong> when deadline, yard/notice URL, and bidding details must stay locked until membership.
+            Use <strong>Free</strong> only for public samples or notices that anyone may open fully.
+          </p>
           <label>
             Publish status
             <select name="status" defaultValue={values.status ?? 'draft'}>

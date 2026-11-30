@@ -192,6 +192,37 @@ function ClosingField({ locked, closeLabel }: { locked?: boolean; closeLabel?: s
   return <span className="text-[#B84A2B] font-bold">{closeLabel}</span>
 }
 
+function MembershipPaywall({
+  body,
+  signedIn,
+  onSubscribe,
+}: {
+  body: string
+  signedIn: boolean
+  onSubscribe: () => void
+}) {
+  return (
+    <div className="rounded-xl border border-[#E5DFD5] bg-white p-5 shadow-sm space-y-3">
+      <div className="flex items-start gap-3">
+        <div className="size-9 rounded-lg bg-[#FFF7ED] text-[#B45309] flex items-center justify-center shrink-0">
+          <LockKeyhole className="size-4" />
+        </div>
+        <div className="space-y-1">
+          <h3 className="text-sm font-bold text-[#16201B]">Membership required</h3>
+          <p className="text-[11px] text-[#6E695F] leading-relaxed">{body}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onSubscribe}
+        className="w-full rounded-lg bg-[#1B4332] py-2.5 text-xs font-bold text-white hover:bg-[#2D6A4F]"
+      >
+        {signedIn ? 'Subscribe from Profile' : 'Sign in to subscribe'}
+      </button>
+    </div>
+  )
+}
+
 export default function FanosPortal() {
   // Navigation & View State
   const [activeTab, setActiveTab] = useState<'home' | 'tenders' | 'vehicles' | 'saved' | 'alerts' | 'guidelines' | 'profile'>('home')
@@ -1546,24 +1577,26 @@ export default function FanosPortal() {
                 <div className="bg-white border border-[#E5DFD5] rounded-xl p-5 shadow-xs space-y-3">
                   <h2 className="text-sm font-bold text-[#16201B] border-b border-[#F0ECE1] pb-2.5">Notice facts</h2>
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div>
-                      <dt className="text-[#6E695F]">Closing date</dt>
-                      <dd className="mt-0.5"><ClosingField locked={selectedTender.locked} closeLabel={selectedTender.closeLabel} /></dd>
-                    </div>
-                    <div>
-                      <dt className="text-[#6E695F]">Original notice</dt>
-                      <dd className="mt-0.5">
-                        {selectedTender.locked ? (
-                          <MembershipRequired />
-                        ) : selectedTender.sourceUrl ? (
-                          <a href={selectedTender.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1B4332] hover:underline inline-flex items-center gap-1">
-                            Open notice <ExternalLink className="size-3.5" />
-                          </a>
-                        ) : (
-                          <span className="text-[#6E695F]">Not published</span>
-                        )}
-                      </dd>
-                    </div>
+                    {!selectedTender.locked ? (
+                      <>
+                        <div>
+                          <dt className="text-[#6E695F]">Closing date</dt>
+                          <dd className="mt-0.5"><ClosingField closeLabel={selectedTender.closeLabel} /></dd>
+                        </div>
+                        <div>
+                          <dt className="text-[#6E695F]">Original notice</dt>
+                          <dd className="mt-0.5">
+                            {selectedTender.sourceUrl ? (
+                              <a href={selectedTender.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1B4332] hover:underline inline-flex items-center gap-1">
+                                Open notice <ExternalLink className="size-3.5" />
+                              </a>
+                            ) : (
+                              <span className="text-[#6E695F]">Not published</span>
+                            )}
+                          </dd>
+                        </div>
+                      </>
+                    ) : null}
                     <div>
                       <dt className="text-[#6E695F]">Issuer</dt>
                       <dd className="font-semibold text-[#16201B] mt-0.5">{selectedTender.issuer}</dd>
@@ -1576,36 +1609,14 @@ export default function FanosPortal() {
                 </div>
 
                 {selectedTender.locked ? (
-                  <div className="relative overflow-hidden rounded-xl border border-[#E5DFD5] bg-white">
-                    <div className="p-5 space-y-2 blur-[2.5px] select-none pointer-events-none opacity-50" aria-hidden="true">
-                      <p className="text-xs text-[#6E695F] leading-relaxed">
-                        Full notice text, submission address, and issuer contact details are reserved for subscribers.
-                        Full notice text, submission address, and issuer contact details are reserved for subscribers.
-                      </p>
-                      <p className="text-xs text-[#6E695F] leading-relaxed">
-                        Membership unlocks closing deadlines and the original notice link so you can bid with the issuer.
-                      </p>
-                    </div>
-                    <div className="absolute inset-0 flex items-center justify-center p-6 bg-gradient-to-b from-white/40 via-white/85 to-white">
-                      <div className="max-w-sm w-full rounded-xl border border-[#E5DFD5] bg-white p-5 shadow-sm text-center space-y-3">
-                        <LockKeyhole className="size-6 text-[#B45309] mx-auto" />
-                        <h3 className="text-sm font-bold text-[#16201B]">Become a member to get the full details</h3>
-                        <p className="text-[11px] text-[#6E695F]">
-                          Closing date, original notice link, and bidding details unlock after staff verifies your bank payment reference.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!currentUser) setIsLoginModalOpen(true)
-                            else navigateTo('profile')
-                          }}
-                          className="w-full rounded-lg bg-[#1B4332] py-2.5 text-xs font-bold text-white hover:bg-[#2D6A4F]"
-                        >
-                          {currentUser ? 'Subscribe from Profile' : 'Sign in to subscribe'}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                  <MembershipPaywall
+                    body="Closing date, original notice link, and bidding details unlock after staff verifies your bank payment reference."
+                    signedIn={!!currentUser}
+                    onSubscribe={() => {
+                      if (!currentUser) setIsLoginModalOpen(true)
+                      else navigateTo('profile')
+                    }}
+                  />
                 ) : null}
               </div>
 
@@ -1722,22 +1733,14 @@ export default function FanosPortal() {
                   ) : null}
 
                   {selectedVehicle.locked ? (
-                    <div className="rounded-xl border border-[#E5DFD5] bg-white p-4 space-y-3">
-                      <p className="text-xs text-[#6E695F] flex items-center gap-2">
-                        <LockKeyhole className="size-3.5 text-[#B45309]" />
-                        Closing date, yard location, extra photos, and bidding instructions require membership.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (!currentUser) setIsLoginModalOpen(true)
-                          else navigateTo('profile')
-                        }}
-                        className="w-full rounded-lg bg-[#1B4332] py-2.5 text-xs font-bold text-white hover:bg-[#2D6A4F]"
-                      >
-                        {currentUser ? 'Subscribe from Profile' : 'Sign in to subscribe'}
-                      </button>
-                    </div>
+                    <MembershipPaywall
+                      body="Closing date, yard location, extra photos, bidding instructions, and the full inspection dossier unlock after membership."
+                      signedIn={!!currentUser}
+                      onSubscribe={() => {
+                        if (!currentUser) setIsLoginModalOpen(true)
+                        else navigateTo('profile')
+                      }}
+                    />
                   ) : null}
                 </div>
 
@@ -1748,24 +1751,28 @@ export default function FanosPortal() {
                     {selectedVehicle.model ? <div><dt className="text-[#6E695F]">Model</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.model}</dd></div> : null}
                     {selectedVehicle.year ? <div><dt className="text-[#6E695F]">Year</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.year}</dd></div> : null}
                     {selectedVehicle.mileage ? <div><dt className="text-[#6E695F]">Mileage</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.mileage}</dd></div> : null}
-                    {selectedVehicle.fuelType ? <div><dt className="text-[#6E695F]">Fuel</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.fuelType}</dd></div> : null}
-                    {selectedVehicle.transmission ? <div><dt className="text-[#6E695F]">Transmission</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.transmission}</dd></div> : null}
-                    {selectedVehicle.keys ? <div><dt className="text-[#6E695F]">Keys</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.keys}</dd></div> : null}
-                    {selectedVehicle.starter ? <div><dt className="text-[#6E695F]">Starter</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.starter}</dd></div> : null}
-                    {selectedVehicle.plateStatus ? <div><dt className="text-[#6E695F]">Documents</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.plateStatus}</dd></div> : null}
-                    <div>
-                      <dt className="text-[#6E695F]">Yard location</dt>
-                      <dd className="mt-0.5">{selectedVehicle.locked ? <MembershipRequired /> : <span className="font-semibold text-[#16201B]">{selectedVehicle.yardLocation || '—'}</span>}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-[#6E695F]">Closing date</dt>
-                      <dd className="mt-0.5"><ClosingField locked={selectedVehicle.locked} closeLabel={selectedVehicle.closeLabel} /></dd>
-                    </div>
+                    {!selectedVehicle.locked && selectedVehicle.fuelType ? <div><dt className="text-[#6E695F]">Fuel</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.fuelType}</dd></div> : null}
+                    {!selectedVehicle.locked && selectedVehicle.transmission ? <div><dt className="text-[#6E695F]">Transmission</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.transmission}</dd></div> : null}
+                    {!selectedVehicle.locked && selectedVehicle.keys ? <div><dt className="text-[#6E695F]">Keys</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.keys}</dd></div> : null}
+                    {!selectedVehicle.locked && selectedVehicle.starter ? <div><dt className="text-[#6E695F]">Starter</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.starter}</dd></div> : null}
+                    {!selectedVehicle.locked && selectedVehicle.plateStatus ? <div><dt className="text-[#6E695F]">Documents</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.plateStatus}</dd></div> : null}
+                    {!selectedVehicle.locked ? (
+                      <>
+                        <div>
+                          <dt className="text-[#6E695F]">Yard location</dt>
+                          <dd className="mt-0.5 font-semibold text-[#16201B]">{selectedVehicle.yardLocation || '—'}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-[#6E695F]">Closing date</dt>
+                          <dd className="mt-0.5"><ClosingField closeLabel={selectedVehicle.closeLabel} /></dd>
+                        </div>
+                      </>
+                    ) : null}
                     <div><dt className="text-[#6E695F]">Issuer</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.issuer}</dd></div>
-                    {selectedVehicle.contactPerson ? <div><dt className="text-[#6E695F]">Contact</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.contactPerson}</dd></div> : null}
-                    {selectedVehicle.visitingHours ? <div><dt className="text-[#6E695F]">Visiting hours</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.visitingHours}</dd></div> : null}
-                    {selectedVehicle.cpo ? <div><dt className="text-[#6E695F]">CPO</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.cpo}</dd></div> : null}
-                    {selectedVehicle.reserve ? <div><dt className="text-[#6E695F]">Reserve</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.reserve}</dd></div> : null}
+                    {!selectedVehicle.locked && selectedVehicle.contactPerson ? <div><dt className="text-[#6E695F]">Contact</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.contactPerson}</dd></div> : null}
+                    {!selectedVehicle.locked && selectedVehicle.visitingHours ? <div><dt className="text-[#6E695F]">Visiting hours</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.visitingHours}</dd></div> : null}
+                    {!selectedVehicle.locked && selectedVehicle.cpo ? <div><dt className="text-[#6E695F]">CPO</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.cpo}</dd></div> : null}
+                    {!selectedVehicle.locked && selectedVehicle.reserve ? <div><dt className="text-[#6E695F]">Reserve</dt><dd className="font-semibold text-[#16201B]">{selectedVehicle.reserve}</dd></div> : null}
                   </dl>
                 </div>
                 {!selectedVehicle.locked && selectedVehicle.inspectionReport && Object.values(selectedVehicle.inspectionReport).some(Boolean) ? (
