@@ -2052,7 +2052,7 @@ export default function FanosPortal() {
                               <span className="text-[#6E695F] block">Keys</span>
                               <strong className="text-[#16201B] truncate block">{[lot.make, lot.model].filter(Boolean).join(' ') || '—'}</strong>
                             </div>
-                            <div className="truncate" title={lot.year || lot.mileage || "—"}>
+                            <div className="truncate" title={String(lot.year || lot.mileage || "—")}>
                               <span className="text-[#6E695F] block">Starter</span>
                               <strong className="text-[#16201B] truncate block">{lot.year || lot.mileage || "—"}</strong>
                             </div>
